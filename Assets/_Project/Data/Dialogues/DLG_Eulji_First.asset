@@ -34,3 +34,10 @@ MonoBehaviour:
   - speaker: 
     text: "\uBD81\uCABD\uC73C\uB85C \uCB49 \uAC00\uBA74 \uC778\uC1C4 \uACE8\uBAA9\uC774\uC57C.
       \uAC70\uAE30\uC11C\uBD80\uD130 \uCC3E\uC544\uBCF4\uC790."
+  choices:
+  - text: "\uB3C4\uC6B8\uAC8C. \uBB58 \uD558\uBA74 \uB3FC?"
+    nextDialogue: {fileID: 11400000, guid: c44793f28423600418cea72a7958c523, type: 2}
+    startsQuest: {fileID: 11400000, guid: 6917bf17603a021458bf7dd38ab59824, type: 2}
+  - text: "\uC7A0\uAE50, \uC544\uC9C1 \uC798 \uBAA8\uB974\uACA0\uC5B4."
+    nextDialogue: {fileID: 0}
+    startsQuest: {fileID: 0}

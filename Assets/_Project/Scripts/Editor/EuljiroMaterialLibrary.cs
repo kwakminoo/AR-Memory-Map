@@ -49,9 +49,10 @@ namespace Euljiro.MemoryLine
 
         static void SetColor(Material mat, Color color)
         {
-            // URP Lit 은 _BaseColor 가 본체고 _Color 는 레거시 별칭이다. 둘 다 쓰면 _Color 가
-            // 감마/리니어 왕복을 거치며 0.18 -> 0.17999998 로 어긋나, 빌드할 때마다 .mat 파일이
-            // 무의미하게 수정된 것으로 잡힌다. 하나만 쓴다.
+            // URP Lit 은 _BaseColor 가 본체고 _Color 는 레거시 별칭이다. 하나만 쓴다.
+            // 참고: _Color 는 URP 머티리얼 검증 단계가 _BaseColor 에서 다시 계산하며,
+            // 이때 0.18 -> 0.17999998 처럼 미세하게 달라진 값이 .mat 에 기록된다.
+            // 저장소에는 그 계산된 값이 들어가 있어야 이후 재임포트에서 diff 가 생기지 않는다.
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
             else if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.1f);

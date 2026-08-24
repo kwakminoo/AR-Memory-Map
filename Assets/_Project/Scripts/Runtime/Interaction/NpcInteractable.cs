@@ -26,6 +26,10 @@ namespace Euljiro.MemoryLine
                 return;
             }
 
+            // "누구를 찾아가기" 형태의 퀘스트 목표는 대화를 시작한 시점에 완료된다.
+            if (runner.QuestLog != null)
+                runner.QuestLog.NotifyTalkedTo(npcData.NpcId);
+
             runner.Begin(npcData.FirstDialogue);
         }
 

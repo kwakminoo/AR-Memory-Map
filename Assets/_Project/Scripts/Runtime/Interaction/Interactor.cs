@@ -35,7 +35,24 @@ namespace Euljiro.MemoryLine
             Scan();
 
             var kb = Keyboard.current;
-            if (kb != null && kb.eKey.wasPressedThisFrame)
+            if (kb == null) return;
+
+            // 선택지 대기 중에는 숫자키로 고른다. 커서가 잠겨 있어 마우스를 쓸 수 없기 때문이다.
+            if (dialogueRunner != null && dialogueRunner.IsAwaitingChoice)
+            {
+                int count = Mathf.Min(dialogueRunner.ChoiceCount, 9);
+                for (int i = 0; i < count; i++)
+                {
+                    if (kb[Key.Digit1 + i].wasPressedThisFrame)
+                    {
+                        dialogueRunner.SelectChoice(i);
+                        return;
+                    }
+                }
+                return;
+            }
+
+            if (kb.eKey.wasPressedThisFrame)
                 TriggerInteract();
         }
 

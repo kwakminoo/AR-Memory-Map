@@ -16,6 +16,7 @@ namespace Euljiro.MemoryLine
         GUIStyle _textStyle;
         GUIStyle _promptStyle;
         GUIStyle _hintStyle;
+        GUIStyle _choiceStyle;
         Texture2D _crosshair;
 
         public void Bind(Interactor target, DialogueRunner runner)
@@ -39,8 +40,11 @@ namespace Euljiro.MemoryLine
 
         void DrawDialogue()
         {
+            bool choosing = dialogueRunner.IsAwaitingChoice;
+            int choiceCount = choosing ? dialogueRunner.ChoiceCount : 0;
+
             float w = Mathf.Min(760f, Screen.width - 48f);
-            float h = 168f;
+            float h = 168f + (choosing ? choiceCount * 26f + 8f : 0f);
             float x = (Screen.width - w) * 0.5f;
             float y = Screen.height - h - 32f;
 
@@ -48,9 +52,24 @@ namespace Euljiro.MemoryLine
             GUILayout.Label(dialogueRunner.CurrentSpeaker, _speakerStyle);
             GUILayout.Space(4f);
             GUILayout.Label(dialogueRunner.CurrentText, _textStyle);
+
+            if (choosing)
+            {
+                GUILayout.Space(8f);
+                for (int i = 0; i < choiceCount; i++)
+                    GUILayout.Label($"  {i + 1}.  {dialogueRunner.GetChoiceText(i)}", _choiceStyle);
+            }
+
             GUILayout.FlexibleSpace();
 
-            string hint = dialogueRunner.IsLastLine ? "E: 대화 끝내기" : "E: 다음";
+            string hint;
+            if (choosing)
+                hint = choiceCount > 1 ? $"1~{choiceCount} 키로 선택" : "1 키로 선택";
+            else
+                hint = dialogueRunner.IsLastLine && dialogueRunner.ChoiceCount == 0
+                    ? "E: 대화 끝내기"
+                    : "E: 다음";
+
             GUILayout.Label(
                 $"{hint}    ({dialogueRunner.CurrentIndex + 1} / {dialogueRunner.LineCount})",
                 _hintStyle);
@@ -149,6 +168,12 @@ namespace Euljiro.MemoryLine
                 fontSize = 12,
                 alignment = TextAnchor.MiddleRight,
                 normal = { textColor = new Color(0.75f, 0.75f, 0.78f) }
+            };
+            _choiceStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 15,
+                wordWrap = true,
+                normal = { textColor = new Color(0.72f, 0.90f, 1f) }
             };
         }
     }

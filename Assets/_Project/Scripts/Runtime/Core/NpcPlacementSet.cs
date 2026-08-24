@@ -51,5 +51,31 @@ namespace Euljiro.MemoryLine
             targetSceneName = sceneName;
             placements = newPlacements ?? Array.Empty<NpcPlacement>();
         }
+
+        public bool Contains(NpcData npc)
+        {
+            if (npc == null || placements == null) return false;
+            foreach (var p in placements)
+            {
+                if (p.Npc == npc) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 아직 없는 NPC 만 덧붙인다. 손으로 옮긴 위치를 건드리지 않기 위해
+        /// 이미 있는 NPC 는 그대로 둔다.
+        /// </summary>
+        public bool AddIfMissing(NpcPlacement placement)
+        {
+            if (placement.Npc == null || Contains(placement.Npc)) return false;
+
+            int count = Count;
+            var grown = new NpcPlacement[count + 1];
+            for (int i = 0; i < count; i++) grown[i] = placements[i];
+            grown[count] = placement;
+            placements = grown;
+            return true;
+        }
     }
 }

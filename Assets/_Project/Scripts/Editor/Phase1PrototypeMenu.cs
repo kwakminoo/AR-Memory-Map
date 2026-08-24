@@ -37,13 +37,15 @@ namespace Euljiro.MemoryLine
             if (!Phase1SceneBuilder.Build(action, addToBuildSettings: true))
                 return;
 
-            // 씬을 새로 만들면 NPC 계층이 비므로 배치 데이터에서 다시 채운다.
-            if (Phase2NpcBuilder.Apply(logToConsole: true) > 0)
+            // 씬을 새로 만들면 NPC·매니저 계층이 비므로 데이터에서 다시 채운다.
+            // Phase 3 이 안에서 Phase 2 적용까지 호출한다.
+            if (Phase3Builder.Apply(logToConsole: true))
             {
                 var scene = SceneManager.GetActiveScene();
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
                 Phase2SceneValidator.ValidateActiveScene(logToConsole: true);
+                Phase3SceneValidator.ValidateActiveScene(logToConsole: true);
             }
 
             Debug.Log(
