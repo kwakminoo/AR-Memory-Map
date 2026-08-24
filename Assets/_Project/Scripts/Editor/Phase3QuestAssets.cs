@@ -127,8 +127,8 @@ namespace Euljiro.MemoryLine
                     EditorUtility.SetDirty(euljiFirst);
             }
 
-            // 6. 장문석 배치 — 인쇄 골목 안쪽, 올라오는 플레이어를 마주 본다
-            if (placementSet.AddIfMissing(new NpcPlacement(jang, new Vector3(-1f, 0f, 23f), 180f)))
+            // 6. 장문석 배치 — 인쇄 POI 옆
+            if (placementSet.AddIfMissing(new NpcPlacement(jang, "printing", new Vector3(0f, 0f, 2f), 200f)))
             {
                 EditorUtility.SetDirty(placementSet);
                 Debug.Log("[Phase3] 장문석을 배치 데이터에 추가했습니다.");

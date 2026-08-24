@@ -14,11 +14,11 @@ namespace Euljiro.MemoryLine
         [MenuItem("Tools/Euljiro/Build Phase 2 NPC", false, 24)]
         public static void BuildFromMenu()
         {
-            if (SceneManager.GetActiveScene().path != Phase1Constants.ScenePath)
+            if (SceneManager.GetActiveScene().path != EuljiroNpcConstants.ScenePath)
             {
                 if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                     return;
-                EditorSceneManager.OpenScene(Phase1Constants.ScenePath);
+                EditorSceneManager.OpenScene(EuljiroNpcConstants.ScenePath);
             }
 
             int count = Apply(logToConsole: true);
@@ -32,18 +32,23 @@ namespace Euljiro.MemoryLine
         /// <summary>배치한 NPC 수. 실패하면 -1.</summary>
         public static int Apply(bool logToConsole)
         {
-            GameObject npcRoot = FindRoot("NPCs");
-            GameObject uiRoot = FindRoot("UI");
-            GameObject managers = FindRoot("Managers");
             GameObject player = FindRoot("Player");
-
-            if (npcRoot == null || uiRoot == null || managers == null || player == null)
+            if (player == null)
             {
                 Debug.LogError(
-                    "[Phase2] 씬 계층이 없습니다 (NPCs / UI / Managers / Player).\n" +
-                    "Tools/Euljiro/Build Phase 1 Prototype 를 먼저 실행하세요.");
+                    "[Phase2] 씬에 Player 가 없습니다.\n" +
+                    "Tools/Euljiro/OSM2World/Map Setup 으로 맵 씬을 먼저 만드세요.");
                 return -1;
             }
+
+            // 친구 씬에는 NPC 용 계층이 없다. 없으면 만든다.
+            GameObject npcRoot = FindOrCreateRoot("NPCs");
+            GameObject uiRoot = FindOrCreateRoot("UI");
+            GameObject managers = FindOrCreateRoot("Managers");
+
+            // 덩어리 건물 콜라이더를 끄고 스폰을 지면으로 내린다.
+            OsmSceneNpcPrep.Apply(logToConsole);
+            PruneMissingBuildScenes(logToConsole);
 
             NpcPlacementSet set = Phase2NpcAssets.EnsureAssets(out int createdAssets);
             if (createdAssets > 0 && logToConsole)
@@ -102,15 +107,38 @@ namespace Euljiro.MemoryLine
             }
 
             go.name = $"NPC_{data.NpcId}";
-            go.transform.position = new Vector3(
-                placement.Position.x,
-                placement.Position.y + data.PlaceholderCenterHeight,
-                placement.Position.z);
+            go.transform.position = ResolveGroundPosition(placement) + Vector3.up * data.PlaceholderCenterHeight;
             go.transform.rotation = Quaternion.Euler(0f, placement.Yaw, 0f);
 
             var interactable = go.GetComponent<NpcInteractable>();
             if (interactable == null) interactable = go.AddComponent<NpcInteractable>();
             interactable.Configure(data);
+        }
+
+        /// <summary>
+        /// 배치의 지면 위치를 구한다. 앵커 PoiId 가 있으면 그 POI 의 XZ 를 기준으로 오프셋을 더하고,
+        /// 없으면 position 을 절대 좌표로 쓴다. Y 는 항상 지면 높이다.
+        /// </summary>
+        public static Vector3 ResolveGroundPosition(NpcPlacement placement)
+        {
+            Vector3 offset = placement.Position;
+
+            if (!string.IsNullOrEmpty(placement.AnchorPoiId))
+            {
+                if (OsmSceneNpcPrep.TryFindPoi(placement.AnchorPoiId, out Vector3 anchor))
+                {
+                    return new Vector3(
+                        anchor.x + offset.x,
+                        EuljiroNpcConstants.GroundY + offset.y,
+                        anchor.z + offset.z);
+                }
+
+                Debug.LogWarning(
+                    $"[Phase2] 앵커 POI '{placement.AnchorPoiId}' 를 씬에서 찾지 못해 " +
+                    "오프셋을 절대 좌표로 씁니다.");
+            }
+
+            return new Vector3(offset.x, EuljiroNpcConstants.GroundY + offset.y, offset.z);
         }
 
         static DialogueRunner EnsureDialogueRunner(GameObject managers)
@@ -146,6 +174,32 @@ namespace Euljiro.MemoryLine
             hud.Bind(interactor, runner);
         }
 
+        /// <summary>
+        /// 파일이 사라진 씬이 Build Settings 에 남아 있으면 빌드가 실패한다.
+        /// 씬을 지우고 나면 Unity 가 자동으로 걷어내지 않으므로 여기서 정리한다.
+        /// </summary>
+        static void PruneMissingBuildScenes(bool logToConsole)
+        {
+            var kept = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+            int removed = 0;
+
+            foreach (var entry in EditorBuildSettings.scenes)
+            {
+                if (System.IO.File.Exists(OSM2WorldMapUtility.ToAbsolute(entry.path)))
+                {
+                    kept.Add(entry);
+                    continue;
+                }
+
+                removed++;
+                if (logToConsole)
+                    Debug.Log($"[Phase2] Build Settings 에서 없어진 씬 제거: {entry.path}");
+            }
+
+            if (removed > 0)
+                EditorBuildSettings.scenes = kept.ToArray();
+        }
+
         static GameObject FindRoot(string name)
         {
             foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
@@ -153,6 +207,15 @@ namespace Euljiro.MemoryLine
                 if (go.name == name) return go;
             }
             return null;
+        }
+
+        static GameObject FindOrCreateRoot(string name)
+        {
+            GameObject existing = FindRoot(name);
+            if (existing != null) return existing;
+
+            Debug.Log($"[Phase2] 씬에 '{name}' 루트가 없어 새로 만들었습니다.");
+            return new GameObject(name);
         }
     }
 }

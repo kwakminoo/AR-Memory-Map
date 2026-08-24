@@ -43,21 +43,47 @@ namespace Euljiro.MemoryLine
             bool choosing = dialogueRunner.IsAwaitingChoice;
             int choiceCount = choosing ? dialogueRunner.ChoiceCount : 0;
 
-            float w = Mathf.Min(760f, Screen.width - 48f);
-            float h = 168f + (choosing ? choiceCount * 26f + 8f : 0f);
+            const float margin = 24f;
+            const float padding = 18f;   // _boxStyle 좌우 padding
+            float w = Mathf.Min(760f, Screen.width - margin * 2f);
+            float innerW = w - padding * 2f;
+
+            // 줄바꿈된 실제 높이로 상자 크기를 잡는다. 고정 높이를 쓰면 화면이 좁아
+            // 대사가 여러 줄로 접힐 때 아래가 잘린다.
+            var speakerContent = new GUIContent(dialogueRunner.CurrentSpeaker);
+            var textContent = new GUIContent(dialogueRunner.CurrentText);
+
+            var choiceContents = new GUIContent[choiceCount];
+            for (int i = 0; i < choiceCount; i++)
+                choiceContents[i] = new GUIContent($"  {i + 1}.  {dialogueRunner.GetChoiceText(i)}");
+
+            float h = 14f + 12f + 4f;   // 위아래 padding + 화자 아래 여백
+            h += _speakerStyle.CalcHeight(speakerContent, innerW);
+            h += _textStyle.CalcHeight(textContent, innerW);
+            if (choosing)
+            {
+                h += 8f;
+                foreach (var c in choiceContents)
+                    h += _choiceStyle.CalcHeight(c, innerW);
+            }
+            h += 10f;   // 힌트 줄 위 여백
+            float hintHeight = _hintStyle.CalcHeight(new GUIContent("A"), innerW);
+            h += hintHeight;
+            h = Mathf.Min(h, Screen.height - margin * 2f);
+
             float x = (Screen.width - w) * 0.5f;
-            float y = Screen.height - h - 32f;
+            float y = Screen.height - h - margin;
 
             GUILayout.BeginArea(new Rect(x, y, w, h), _boxStyle);
-            GUILayout.Label(dialogueRunner.CurrentSpeaker, _speakerStyle);
+            GUILayout.Label(speakerContent, _speakerStyle);
             GUILayout.Space(4f);
-            GUILayout.Label(dialogueRunner.CurrentText, _textStyle);
+            GUILayout.Label(textContent, _textStyle);
 
             if (choosing)
             {
                 GUILayout.Space(8f);
                 for (int i = 0; i < choiceCount; i++)
-                    GUILayout.Label($"  {i + 1}.  {dialogueRunner.GetChoiceText(i)}", _choiceStyle);
+                    GUILayout.Label(choiceContents[i], _choiceStyle);
             }
 
             GUILayout.FlexibleSpace();

@@ -3,7 +3,8 @@
 Euljiro Memory Line 기획서 **Phase 2**(범용 상호작용과 을지 NPC) 구현입니다.
 카메라 Raycast 상호작용, E키·모바일 버튼, placeholder NPC, 을지 첫 대화를 다룹니다.
 
-선행: [`README_PHASE1_VIRTUAL.md`](README_PHASE1_VIRTUAL.md) 의 `10_EuljiroVirtual` 씬이 있어야 합니다.
+NPC 는 친구가 만든 실측 맵 씬 **`11_EuljiroOSMTest`** 위에 올라갑니다.
+씬 자체를 만드는 방법은 [`README_OSM2WORLD_TEST.md`](README_OSM2WORLD_TEST.md) 를 보세요.
 
 ---
 
@@ -60,7 +61,38 @@ Assets/_Project/Data/
 `Speaker` 를 비워 두면 `Default Speaker`(을지)가 쓰입니다.
 
 새 NPC를 넣으려면 `Create > Euljiro > NPC` 로 NpcData를 만들고,
-`NpcPlacements_EuljiroVirtual` 의 배열에 위치와 함께 추가한 뒤 `Build Phase 2 NPC` 를 실행합니다.
+`NpcPlacements_EuljiroOSM` 의 배열에 추가한 뒤 `Build Phase 2 NPC` 를 실행합니다.
+
+### POI 앵커
+
+배치는 절대 좌표 대신 **POI 기준**으로 잡습니다.
+
+- `Anchor Poi Id` — 기준으로 삼을 `TestPOIMarker` 의 PoiId (`station`, `printing`, `tool`, `neon`, `final_shop`)
+- `Position` — 앵커가 있으면 그 POI 기준 XZ 오프셋, 비어 있으면 절대 좌표
+
+친구 README의 다음 단계 첫 줄이 "POI를 Scene View에서 실제 을지로 위치에 수동 배치" 인데,
+**그 작업을 하면 NPC가 앵커를 따라 같이 옮겨집니다.** 좌표를 두 번 잡지 않기 위한 구조입니다.
+
+> 현재 POI 5개는 맵 전체 경계(3026 × 1066m)의 비율로 찍힌 임시 위치이며,
+> 그중 4개는 실제 을지로 콘텐츠 영역(원점 ±250m) 밖에 있습니다.
+> `TestPOIMarker` 자체에도 "실제 을지로 장소 좌표가 아닙니다" 라고 적혀 있습니다.
+
+---
+
+## 3-1. 씬 준비 (`OsmSceneNpcPrep`)
+
+`Build Phase 2 NPC` 는 NPC를 놓기 전에 맵 씬을 걸어다닐 수 있게 손봅니다.
+
+- **덩어리 콜라이더 비활성화** — OSM 건물이 몇 개의 거대 메시로 병합되어 들어오는 탓에
+  친구 도구의 `LooksLikeBuilding()` 이 이를 건물로 오인해 `COL_Building_001~003` 을 만듭니다.
+  실제 크기는 2039×677m, 525×517m, 804×698m(높이 90m)로 맵 대부분을 덮습니다.
+  XZ 면적이 100×100m를 넘는 프록시를 꺼서 평평한 `TestGround`(y=0) 위를 걷게 합니다.
+- **스폰 지면 복귀** — 위 박스 때문에 스폰 Raycast가 지붕을 바닥으로 잡아
+  플레이어가 **91.2m 상공**에서 시작하고 있었습니다. `POI_Station` 옆 지면으로 내립니다.
+- **Build Settings 정리** — 파일이 없어진 씬 항목을 제거합니다.
+
+> 이 둘은 근본적으로 친구 쪽 프록시 생성 로직에서 고쳐야 하는 문제입니다.
+> 여기서는 NPC 작업을 진행하기 위해 덮어두기만 합니다. 건물 충돌은 없는 상태입니다.
 
 ---
 
@@ -68,7 +100,7 @@ Assets/_Project/Data/
 
 기획서 7.1의 활자 정령입니다. 실제 모델 대신 캡슐을 씁니다 (기획서 16장 — 외부 에셋 제외).
 
-- 위치: 인쇄 골목 초입 `(1.2, 8.5)`, 역에서 북쪽으로 올라오는 플레이어를 마주 봄
+- 위치: `POI_Station` 앵커 기준 `(0, 0, +2)`, 스폰 지점을 마주 봄
 - 크기: 높이 0.9m, 반지름 0.28m — "작은 생명체"
 - **바닥에서 1.2m 떠 있습니다.** 정령이라는 설정에 맞기도 하고, 0.9m짜리를 바닥에 두면
   눈높이 1.6m에서 쏘는 Raycast가 위로 지나가 조준이 안 되기 때문입니다.

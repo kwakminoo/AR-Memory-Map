@@ -14,7 +14,7 @@ namespace Euljiro.MemoryLine
         [MenuItem("Tools/Euljiro/Validate Phase 2 NPC", false, 25)]
         public static void ValidateFromMenu()
         {
-            string scenePath = Phase1Constants.ScenePath;
+            string scenePath = EuljiroNpcConstants.ScenePath;
             if (!File.Exists(OSM2WorldMapUtility.ToAbsolute(scenePath)))
             {
                 Debug.LogError("[Phase2 Validation] FAIL: 씬이 없습니다: " + scenePath);
@@ -72,8 +72,6 @@ namespace Euljiro.MemoryLine
                 Pass($"NPC {npcs.Length}명 배치됨");
                 Physics.SyncTransforms();
 
-                Phase1Zone[] zones = Phase1Layout.BuildZones();
-
                 foreach (var npc in npcs)
                 {
                     string label = npc.gameObject.name;
@@ -100,19 +98,12 @@ namespace Euljiro.MemoryLine
 
                     Vector3 pos = npc.transform.position;
 
-                    // 골목 안에 있는지
-                    bool insideZone = false;
-                    foreach (var zone in zones)
-                    {
-                        if (zone.Area.Contains(new Vector2(pos.x, pos.z)))
-                        {
-                            insideZone = true;
-                            Pass($"{label}: {zone.DisplayName} 안에 있음");
-                            break;
-                        }
-                    }
-                    if (!insideZone)
-                        Warn($"{label}: 어느 골목 구역에도 속하지 않습니다 ({pos.x:F1}, {pos.z:F1})");
+                    // 지면 위에 서 있는지. 덩어리 콜라이더 위에 얹히면 수십 m 씩 뜬다.
+                    float footY = pos.y - data.PlaceholderCenterHeight;
+                    if (Mathf.Abs(footY - EuljiroNpcConstants.GroundY) > 0.5f)
+                        Warn($"{label}: 발밑이 지면({EuljiroNpcConstants.GroundY}m)에서 {footY:F1}m 입니다");
+                    else
+                        Pass($"{label}: 지면 위에 있음");
 
                     // 벽에 파묻혔는지
                     float probe = Mathf.Max(data.PlaceholderRadius, 0.2f);

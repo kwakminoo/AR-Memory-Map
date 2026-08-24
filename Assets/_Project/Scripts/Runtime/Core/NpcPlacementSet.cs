@@ -7,17 +7,23 @@ namespace Euljiro.MemoryLine
     public struct NpcPlacement
     {
         [SerializeField] NpcData npc;
-        [Tooltip("바닥 기준 XZ 위치. Y 는 NpcData 의 placeholderCenterHeight 로 결정된다.")]
+        [Tooltip("이 PoiId 를 가진 TestPOIMarker 를 기준점으로 삼는다. 비우면 position 이 절대 좌표다.\n" +
+                 "POI 를 실제 을지로 위치로 옮기면 NPC 도 함께 따라간다.")]
+        [SerializeField] string anchorPoiId;
+        [Tooltip("앵커가 있으면 앵커 기준 XZ 오프셋, 없으면 절대 좌표.\n" +
+                 "Y 는 지면 높이이며 캡슐 중심은 NpcData 의 placeholderCenterHeight 만큼 더 올라간다.")]
         [SerializeField] Vector3 position;
         [SerializeField] float yaw;
 
         public NpcData Npc => npc;
+        public string AnchorPoiId => anchorPoiId;
         public Vector3 Position => position;
         public float Yaw => yaw;
 
-        public NpcPlacement(NpcData npc, Vector3 position, float yaw)
+        public NpcPlacement(NpcData npc, string anchorPoiId, Vector3 position, float yaw)
         {
             this.npc = npc;
+            this.anchorPoiId = anchorPoiId;
             this.position = position;
             this.yaw = yaw;
         }

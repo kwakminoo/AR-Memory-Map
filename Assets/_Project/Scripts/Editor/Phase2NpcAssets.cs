@@ -15,7 +15,7 @@ namespace Euljiro.MemoryLine
 
         public const string EuljiDialoguePath = DialogueFolder + "/DLG_Eulji_First.asset";
         public const string EuljiNpcPath = NpcFolder + "/NPC_Eulji.asset";
-        public const string PlacementSetPath = NpcFolder + "/NpcPlacements_EuljiroVirtual.asset";
+        public const string PlacementSetPath = NpcFolder + "/NpcPlacements_EuljiroOSM.asset";
 
         [MenuItem("Tools/Euljiro/Create Phase 2 NPC Data", false, 23)]
         public static void CreateFromMenu()
@@ -67,10 +67,11 @@ namespace Euljiro.MemoryLine
             if (set == null)
             {
                 set = ScriptableObject.CreateInstance<NpcPlacementSet>();
-                set.Configure(Phase1Constants.SceneName, new[]
+                set.Configure(EuljiroNpcConstants.SceneName, new[]
                 {
-                    // 인쇄 골목 초입. 역에서 북쪽으로 올라오는 플레이어를 마주 본다.
-                    new NpcPlacement(eulji, new Vector3(1.2f, 0f, 8.5f), 180f)
+                    // 역 POI 옆. POI 는 아직 임시 위치라, 친구가 실제 을지로 좌표로 옮기면
+                    // 앵커를 따라 NPC 도 같이 이동한다.
+                    new NpcPlacement(eulji, "station", new Vector3(0f, 0f, 2f), 200f)
                 });
                 AssetDatabase.CreateAsset(set, PlacementSetPath);
                 created++;

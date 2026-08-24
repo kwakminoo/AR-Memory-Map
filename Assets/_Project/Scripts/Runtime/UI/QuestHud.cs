@@ -35,43 +35,62 @@ namespace Euljiro.MemoryLine
             QuestData quest = progress.Quest;
             int current = progress.CurrentIndex;
 
-            const float w = 330f;
-            float h = 56f + quest.ObjectiveCount * 24f;
-            GUILayout.BeginArea(new Rect(Screen.width - w - 12f, 12f, w, h), _boxStyle);
+            const float margin = 12f;
+            const float padding = 14f;   // _boxStyle 좌우 padding
+            float w = Mathf.Min(330f, Screen.width - margin * 2f);
+            float innerW = w - padding * 2f;
 
-            GUILayout.Label(
-                progress.IsComplete ? $"{quest.Title}  (완료)" : quest.Title,
-                _titleStyle);
-            GUILayout.Space(4f);
+            // 줄바꿈된 실제 높이로 상자 크기를 잡는다. 고정값을 쓰면 목표가 두 줄로 접힐 때 잘린다.
+            var titleContent = new GUIContent(
+                progress.IsComplete ? $"{quest.Title}  (완료)" : quest.Title);
 
-            for (int i = 0; i < quest.ObjectiveCount; i++)
+            float h = 10f + 10f + 4f;   // 위아래 padding + 제목 아래 여백
+            h += _titleStyle.CalcHeight(titleContent, innerW);
+
+            int count = quest.ObjectiveCount;
+            var contents = new GUIContent[count];
+            var styles = new GUIStyle[count];
+
+            for (int i = 0; i < count; i++)
             {
-                if (!quest.TryGetObjective(i, out QuestObjective objective)) continue;
+                if (!quest.TryGetObjective(i, out QuestObjective objective))
+                {
+                    contents[i] = GUIContent.none;
+                    styles[i] = _laterStyle;
+                    continue;
+                }
 
                 bool done = progress.IsCompleted(i);
-                GUIStyle style;
                 string mark;
 
                 if (done)
                 {
-                    style = _doneStyle;
+                    styles[i] = _doneStyle;
                     mark = "v";
                 }
                 else if (i == current)
                 {
-                    style = _currentStyle;
+                    styles[i] = _currentStyle;
                     mark = ">";
                 }
                 else
                 {
                     // 아직 차례가 아닌 단계. 완료 수단이 없는 목표는 뒤 Phase 에서 붙는다.
-                    style = _laterStyle;
+                    styles[i] = _laterStyle;
                     mark = objective.HasCompletionRule ? "-" : "·";
                 }
 
-                GUILayout.Label($" {mark}  {objective.Description}", style);
+                contents[i] = new GUIContent($" {mark}  {objective.Description}");
+                h += styles[i].CalcHeight(contents[i], innerW);
             }
 
+            h = Mathf.Min(h, Screen.height - margin * 2f);
+
+            GUILayout.BeginArea(new Rect(Screen.width - w - margin, margin, w, h), _boxStyle);
+            GUILayout.Label(titleContent, _titleStyle);
+            GUILayout.Space(4f);
+            for (int i = 0; i < count; i++)
+                GUILayout.Label(contents[i], styles[i]);
             GUILayout.EndArea();
         }
 

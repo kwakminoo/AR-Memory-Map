@@ -13,11 +13,11 @@ namespace Euljiro.MemoryLine
         [MenuItem("Tools/Euljiro/Build Phase 3 Quest", false, 27)]
         public static void BuildFromMenu()
         {
-            if (SceneManager.GetActiveScene().path != Phase1Constants.ScenePath)
+            if (SceneManager.GetActiveScene().path != EuljiroNpcConstants.ScenePath)
             {
                 if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                     return;
-                EditorSceneManager.OpenScene(Phase1Constants.ScenePath);
+                EditorSceneManager.OpenScene(EuljiroNpcConstants.ScenePath);
             }
 
             if (!Apply(logToConsole: true)) return;

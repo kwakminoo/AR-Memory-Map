@@ -24,8 +24,8 @@ namespace Euljiro.MemoryLine
             if (Cache.TryGetValue(materialName, out Material cached) && cached != null)
                 return cached;
 
-            OSM2WorldMapUtility.EnsureFolder(Phase1Constants.MaterialFolder);
-            string path = $"{Phase1Constants.MaterialFolder}/{materialName}.mat";
+            OSM2WorldMapUtility.EnsureFolder(EuljiroNpcConstants.MaterialFolder);
+            string path = $"{EuljiroNpcConstants.MaterialFolder}/{materialName}.mat";
 
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null)

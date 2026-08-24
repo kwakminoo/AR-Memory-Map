@@ -16,7 +16,7 @@ namespace Euljiro.MemoryLine
         [MenuItem("Tools/Euljiro/Validate Phase 3 Quest", false, 28)]
         public static void ValidateFromMenu()
         {
-            string scenePath = Phase1Constants.ScenePath;
+            string scenePath = EuljiroNpcConstants.ScenePath;
             if (!File.Exists(OSM2WorldMapUtility.ToAbsolute(scenePath)))
             {
                 Debug.LogError("[Phase3 Validation] FAIL: 씬이 없습니다: " + scenePath);
