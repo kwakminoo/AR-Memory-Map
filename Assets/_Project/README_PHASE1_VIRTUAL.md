@@ -5,6 +5,7 @@ Cube 기반 골목에서 플레이어 이동·충돌·카메라·구역 구분·
 
 AR과 실측 OSM 맵은 이 단계에서 다루지 않습니다. 실측 맵 테스트는
 [`README_OSM2WORLD_TEST.md`](README_OSM2WORLD_TEST.md)(`11_EuljiroOSMTest`)를 참고하세요.
+같은 씬에 올라가는 NPC와 상호작용은 [`README_PHASE2_NPC.md`](README_PHASE2_NPC.md)를 보세요.
 
 ---
 

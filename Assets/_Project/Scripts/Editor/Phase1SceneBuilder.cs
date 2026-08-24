@@ -255,51 +255,7 @@ namespace Euljiro.MemoryLine
             hud.Bind(player, goal);
         }
 
-        static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>();
-
         static void ApplyMaterial(GameObject go, string materialName, Color color)
-        {
-            var renderer = go.GetComponent<Renderer>();
-            if (renderer == null) return;
-            renderer.sharedMaterial = GetOrCreateMaterial(materialName, color);
-        }
-
-        static Material GetOrCreateMaterial(string materialName, Color color)
-        {
-            if (MaterialCache.TryGetValue(materialName, out Material cached) && cached != null)
-                return cached;
-
-            string path = $"{Phase1Constants.MaterialFolder}/{materialName}.mat";
-            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (existing != null)
-            {
-                SetColor(existing, color);
-                EditorUtility.SetDirty(existing);
-                MaterialCache[materialName] = existing;
-                return existing;
-            }
-
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-
-            var mat = new Material(shader) { name = materialName };
-            SetColor(mat, color);
-            AssetDatabase.CreateAsset(mat, path);
-            AssetDatabase.SaveAssets();
-            MaterialCache[materialName] = mat;
-            return mat;
-        }
-
-        static void SetColor(Material mat, Color color)
-        {
-            if (mat.HasProperty("_BaseColor"))
-                mat.SetColor("_BaseColor", color);
-            if (mat.HasProperty("_Color"))
-                mat.SetColor("_Color", color);
-            if (mat.HasProperty("_Smoothness"))
-                mat.SetFloat("_Smoothness", 0.1f);
-            if (mat.HasProperty("_Glossiness"))
-                mat.SetFloat("_Glossiness", 0.1f);
-        }
+            => EuljiroMaterialLibrary.Apply(go, materialName, color);
     }
 }

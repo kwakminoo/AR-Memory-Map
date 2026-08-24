@@ -1,6 +1,8 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Euljiro.MemoryLine
 {
@@ -32,13 +34,22 @@ namespace Euljiro.MemoryLine
                     : Phase1SceneBuilder.ExistingSceneAction.Overwrite;
             }
 
-            if (Phase1SceneBuilder.Build(action, addToBuildSettings: true))
+            if (!Phase1SceneBuilder.Build(action, addToBuildSettings: true))
+                return;
+
+            // 씬을 새로 만들면 NPC 계층이 비므로 배치 데이터에서 다시 채운다.
+            if (Phase2NpcBuilder.Apply(logToConsole: true) > 0)
             {
-                Debug.Log(
-                    "[Phase1] Play를 눌러 확인하세요.\n" +
-                    "WASD 이동 / 마우스 시점 / Shift 달리기 / Space 점프 / Esc 커서 해제\n" +
-                    "역 출구 → 인쇄 골목 → 공구 골목 → 기억 골목 → 네온 골목 → 마지막 인쇄소");
+                var scene = SceneManager.GetActiveScene();
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Phase2SceneValidator.ValidateActiveScene(logToConsole: true);
             }
+
+            Debug.Log(
+                "[Phase1] Play를 눌러 확인하세요.\n" +
+                "WASD 이동 / 마우스 시점 / Shift 달리기 / Space 점프 / E 상호작용 / Esc 커서 해제\n" +
+                "역 출구 → 인쇄 골목 → 공구 골목 → 기억 골목 → 네온 골목 → 마지막 인쇄소");
         }
     }
 }

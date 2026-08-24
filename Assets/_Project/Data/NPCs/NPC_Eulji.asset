@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af690366ee068e14da40fe8d82a2ff82, type: 3}
+  m_Name: NPC_Eulji
+  m_EditorClassIdentifier: Assembly-CSharp::Euljiro.MemoryLine.NpcData
+  npcId: eulji
+  displayName: "\uC744\uC9C0"
+  role: "\uD65C\uC790 \uC815\uB839. \uC548\uB0B4\uC790\uC774\uC790 \uD29C\uD1A0\uB9AC\uC5BC
+    \uB2F4\uB2F9. \uCCAB \uD018\uC2A4\uD2B8\uB97C \uC8FC\uACE0 \uAE38\uC744 \uC548\uB0B4\uD55C\uB2E4.
+    (\uAE30\uD68D\uC11C 7.1)"
+  placeholderColor: {r: 0.93, g: 0.87, b: 0.66, a: 1}
+  placeholderHeight: 0.9
+  placeholderRadius: 0.28
+  placeholderCenterHeight: 1.2
+  placeholderPrefab: {fileID: 0}
+  interactPrompt: "\uB9D0 \uAC78\uAE30"
+  firstDialogue: {fileID: 11400000, guid: 7285d946b0caca74ba05c4d3ea0713eb, type: 2}
